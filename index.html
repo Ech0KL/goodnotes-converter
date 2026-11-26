@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Goodnotes Generator</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <div>
+        <h1>Goodnotes Generator</h1>
+        <p>Generate editable Goodnotes notebooks in your browser.</p>
+    </div>
+
+    <a
+        class="github"
+        href="https://github.com/"
+        target="_blank"
+        rel="noopener"
+    >
+        GitHub
+    </a>
+</header>
+
+
+<main>
+
+    <!-- TEMPLATE -->
+
+    <section class="panel">
+
+        <h2>1. Goodnotes template</h2>
+
+        <p class="description">
+            Upload a real Goodnotes notebook. The generator will preserve
+            its native internal structure.
+        </p>
+
+        <label class="upload">
+
+            <input
+                id="templateInput"
+                type="file"
+                accept=".goodnotes"
+            >
+
+            <span>Choose .goodnotes file</span>
+
+        </label>
+
+        <div id="templateInfo" class="info hidden"></div>
+
+    </section>
+
+
+    <!-- DOCUMENT -->
+
+    <section class="panel">
+
+        <h2>2. Document</h2>
+
+        <div class="form">
+
+            <label>
+                Document name
+
+                <input
+                    id="documentName"
+                    type="text"
+                    value="My Notes"
+                >
+            </label>
+
+
+            <label>
+                Number of pages
+
+                <input
+                    id="pageCount"
+                    type="number"
+                    value="1"
+                    min="1"
+                    max="100"
+                >
+            </label>
+
+        </div>
+
+    </section>
+
+
+    <!-- PAGE EDITOR -->
+
+    <section class="panel">
+
+        <h2>3. Page editor</h2>
+
+        <div class="toolbar">
+
+            <button id="penButton" class="active">
+                Pen
+            </button>
+
+            <button id="eraserButton">
+                Eraser
+            </button>
+
+            <label>
+                Width
+
+                <input
+                    id="penWidth"
+                    type="range"
+                    min="1"
+                    max="20"
+                    value="3"
+                >
+            </label>
+
+            <input
+                id="penColor"
+                type="color"
+                value="#111111"
+            >
+
+            <button id="clearButton">
+                Clear
+            </button>
+
+        </div>
+
+
+        <div class="canvas-wrapper">
+
+            <canvas id="pageCanvas"></canvas>
+
+        </div>
+
+        <p class="hint">
+            Draw on the page above. These strokes are kept separately
+            so they can later be converted into native Goodnotes
+            stroke records.
+        </p>
+
+    </section>
+
+
+    <!-- EXPORT -->
+
+    <section class="panel">
+
+        <h2>4. Export</h2>
+
+        <div class="export-area">
+
+            <button
+                id="generateButton"
+                class="generate"
+            >
+                Generate .goodnotes
+            </button>
+
+            <div
+                id="status"
+                class="status"
+            >
+                No document loaded.
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+    Goodnotes Generator — experimental open-source project
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="goodnotes.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
