@@ -1,0 +1,15 @@
+{
+    "name": "goodnotes-generator",
+    "version": "0.1.0",
+    "description": "Browser-based experimental Goodnotes document generator",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview"
+    },
+    "devDependencies": {
+        "vite": "^6.0.0"
+    }
+}
