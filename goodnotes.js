@@ -1,111 +1,63 @@
+
+const API_BASE = "http://127.0.0.1:8000";
+
 class GoodnotesDocument {
-
-    constructor(arrayBuffer) {
-
-        this.originalBuffer = arrayBuffer;
-
-        this.zip = new JSZip();
-
-        this.loaded = false;
-
-        this.entries = [];
+    constructor(file) {
+        this.file = file;
+        this.extracted = null;
     }
 
+    async checkServer() {
+        const response = await fetch(`${API_BASE}/api/health`);
+
+        if (!response.ok) {
+            throw new Error("The handwriting service is not running.");
+        }
+
+        return response.json();
+    }
 
     async load() {
+        await this.checkServer();
 
-        this.zip = await JSZip.loadAsync(
-            this.originalBuffer
-        );
-
-        this.entries = Object.keys(
-            this.zip.files
-        );
-
-        this.loaded = true;
-
-        return this;
-    }
-
-
-    getEntryNames() {
-
-        return this.entries;
-    }
-
-
-    async getEntry(name) {
-
-        const file = this.zip.file(name);
-
-        if (!file) {
-            return null;
+        if (!this.file || !this.file.name.endsWith(".goodnotes")) {
+            throw new Error("Please select a .goodnotes file.");
         }
 
-        return await file.async("uint8array");
+        return this.file;
     }
 
+    async extract() {
+        await this.load();
 
-    addFile(
-        name,
-        data
-    ) {
+        const form = new FormData();
+        form.append("file", this.file);
 
-        this.zip.file(
-            name,
-            data
-        );
-    }
-
-
-    async export() {
-
-        if (!this.loaded) {
-            throw new Error(
-                "Goodnotes document has not been loaded."
-            );
-        }
-
-        return await this.zip.generateAsync({
-
-            type: "blob",
-
-            compression: "DEFLATE",
-
-            compressionOptions: {
-                level: 6
-            }
-
+        const response = await fetch(`${API_BASE}/api/extract`, {
+            method: "POST",
+            body: form
         });
-    }
 
+        const result = await response.json();
 
-    async inspect() {
-
-        const result = [];
-
-        for (const name of this.entries) {
-
-            const file = this.zip.file(name);
-
-            if (!file) {
-                continue;
-            }
-
-            const data =
-                await file.async("uint8array");
-
-            result.push({
-
-                name,
-
-                size: data.length
-
-            });
-
+        if (!response.ok) {
+            throw new Error(result.detail || "Could not extract handwriting.");
         }
 
+        this.extracted = result;
         return result;
     }
 
+    getPages() {
+        return this.extracted?.pages || [];
+    }
+
+    getStrokeCount() {
+        return this.getPages().reduce(
+            (total, page) => total + page.strokes.length,
+            0
+        );
+    }
 }
+
+window.GoodnotesDocument = GoodnotesDocument;
